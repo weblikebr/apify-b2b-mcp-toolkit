@@ -1,0 +1,117 @@
+{
+  "name": "B2B Lead Enrichment + Email Verifier Waterfall (Apify HTTP-only)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Setup & Cost (Apify HTTP-only — 256 MB)\n\n1. Create a free Apify account ($5/mo credits included): https://www.apify.com/\n2. Set the environment variable `APIFY_TOKEN` in your n8n instance.\n3. Click **Test workflow** — both Actors run in parallel with zero headless Chrome.\n\n**Pay-Per-Event Pricing (no monthly Actor fee):**\n- **Domain Intel** (`newmaicon/b2b-domain-intel-mcp`): `$5.00 / 1k` (`~144-168 ms`)\n- **Email Verifier** (`newmaicon/bulk-email-verifier-mcp`): **`$0.69 / 1k`** (`~158 ms` for 3 emails)\n\n**Combined cost:** `$5.69` per 1,000 enriched + verified leads.\nNeed custom Actors or n8n pipelines? `maicon@weblike.com.br`",
+        "height": 300,
+        "width": 440,
+        "color": 4
+      },
+      "id": "note-setup-1",
+      "name": "Sticky Note - Setup & Cost",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, -60]
+    },
+    {
+      "parameters": {},
+      "id": "manual-1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 320]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            { "name": "domain", "value": "apify.com" },
+            { "name": "email", "value": "support@apify.com" }
+          ]
+        }
+      },
+      "id": "set-2",
+      "name": "Set Lead Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [440, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/newmaicon~b2b-domain-intel-mcp/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $env.APIFY_TOKEN }}" },
+            { "name": "memory", "value": "256" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domain: $json.domain, includeRdap: true, includeDns: true }) }}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "domain-3",
+      "name": "1. Enrich Domain (Tech + DNS + RDAP)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/newmaicon~bulk-email-verifier-mcp/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $env.APIFY_TOKEN }}" },
+            { "name": "memory", "value": "256" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ email: $('Set Lead Input').item.json.email, checkDns: true }) }}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "email-4",
+      "name": "2. Verify Email ($0.69/1k)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 420]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "merge-5",
+      "name": "3. Merge Enriched Lead Profile",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [940, 320]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Set Lead Input", "type": "main", "index": 0 }]]
+    },
+    "Set Lead Input": {
+      "main": [[
+        { "node": "1. Enrich Domain (Tech + DNS + RDAP)", "type": "main", "index": 0 },
+        { "node": "2. Verify Email ($0.69/1k)", "type": "main", "index": 0 }
+      ]]
+    },
+    "1. Enrich Domain (Tech + DNS + RDAP)": {
+      "main": [[{ "node": "3. Merge Enriched Lead Profile", "type": "main", "index": 0 }]]
+    },
+    "2. Verify Email ($0.69/1k)": {
+      "main": [[{ "node": "3. Merge Enriched Lead Profile", "type": "main", "index": 1 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": ["apify", "b2b", "email-verifier", "lead-enrichment", "mcp"]
+}
