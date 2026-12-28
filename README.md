@@ -42,7 +42,14 @@
 - [Convert Documentation URL to Clean LLM Markdown & Token Count](https://apify.com/newmaicon/llm-markdown-reader-mcp/examples/llm-markdown-reader-mcp-task)
 - [Extract Clean Competitor & Pricing Pages for AI Agents (RAG)](https://apify.com/newmaicon/llm-markdown-reader-mcp/examples/competitor-pricing-to-llm-markdown)
 
+## Ready-to-Import n8n Templates
+1. [`n8n-templates/01-b2b-lead-enrichment-waterfall.json`](./n8n-templates/01-b2b-lead-enrichment-waterfall.json) — parallel Domain Intel + Email Verifier (`$5.69/1k` combined) merged into one lead profile.
+2. [`n8n-templates/02-hiring-signals-outbound.json`](./n8n-templates/02-hiring-signals-outbound.json) — Greenhouse/Lever/Ashby job scanner with remote/priority filter.
+3. [`n8n-templates/03-brazil-cnpj-kyb-crm.json`](./n8n-templates/03-brazil-cnpj-kyb-crm.json) — 3-mirror Receita Federal CNPJ enricher (`BrasilAPI -> MinhaReceita -> CNPJ.ws`) mapped for CRM.
+
 ## Claude Desktop / Cursor MCP Configuration (Pinned 5-Actor Suite)
+Drop [`mcp-config-claude-cursor.json`](./mcp-config-claude-cursor.json) into your MCP client config:
+
 ```json
 {
   "mcpServers": {
@@ -61,6 +68,9 @@
   }
 }
 ```
+
+## Guide
+- [`articles/01-enrich-1000-b2b-leads-n8n-apify-mcp.md`](./articles/01-enrich-1000-b2b-leads-n8n-apify-mcp.md) — How to Enrich & Verify 1,000 B2B Leads in n8n for `$5.69`.
 
 ## Custom Enterprise Actors & Pipelines
 Need a private Apify Actor, high-volume data pipeline, or n8n/MCP integration? Contact **WebLike Engineering** at `maicon@weblike.com.br`.

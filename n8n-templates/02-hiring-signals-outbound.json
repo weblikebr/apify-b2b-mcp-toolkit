@@ -1,0 +1,89 @@
+{
+  "name": "Hiring Signals Outbound Monitor (ATS Jobs + Remote Filter)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Setup & Cost (Buying-Signal Hiring Tracker)\n\n1. Create a free Apify account ($5/mo credits included): https://www.apify.com/\n2. Set the environment variable `APIFY_TOKEN` in your n8n instance.\n3. Edit `companies` and `keyword` in node #1 to monitor your target accounts on **Greenhouse, Lever, or Ashby**.\n\n**Pricing:** `$2.00 / 1k jobs` (`newmaicon/ats-jobs-intel-mcp`, `256 MB`, `~195 ms`).\n\nNode #2 filters for **remote or priority roles** so you can plug directly into Slack, HubSpot, or Clay.",
+        "height": 260,
+        "width": 440,
+        "color": 5
+      },
+      "id": "note-setup-1",
+      "name": "Sticky Note - Setup & Cost",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, -30]
+    },
+    {
+      "parameters": {},
+      "id": "manual-1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/newmaicon~ats-jobs-intel-mcp/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $env.APIFY_TOKEN }}" },
+            { "name": "memory", "value": "256" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ companies: ['stripe', 'linear'], ats: 'auto', keyword: 'sales', remoteOnly: false, maxJobsPerCompany: 10 }) }}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "ats-2",
+      "name": "1. Scan Greenhouse/Ashby/Lever Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-remote",
+              "leftValue": "={{ String($json.isRemote ?? $json.location ?? '') }}",
+              "rightValue": "true|remote",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "filter-3",
+      "name": "2. Filter Remote / Priority Signals",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [740, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "1. Scan Greenhouse/Ashby/Lever Jobs", "type": "main", "index": 0 }]]
+    },
+    "1. Scan Greenhouse/Ashby/Lever Jobs": {
+      "main": [[{ "node": "2. Filter Remote / Priority Signals", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": ["apify", "hiring-signals", "ats", "outbound", "mcp"]
+}

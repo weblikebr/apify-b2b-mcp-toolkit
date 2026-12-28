@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "apify": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@apify/actors-mcp-server",
+        "--actors",
+        "newmaicon/b2b-domain-intel-mcp,newmaicon/ats-jobs-intel-mcp,newmaicon/llm-markdown-reader-mcp,newmaicon/bulk-email-verifier-mcp,newmaicon/brazil-cnpj-enricher-mcp"
+      ],
+      "env": {
+        "APIFY_TOKEN": "YOUR_APIFY_TOKEN"
+      }
+    }
+  }
+}

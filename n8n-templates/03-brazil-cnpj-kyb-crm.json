@@ -1,0 +1,78 @@
+{
+  "name": "Brazil CNPJ KYB & Company Enrichment (3-Mirror Fallback)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Setup & Cost (Brazil KYB / Receita Federal)\n\n1. Create a free Apify account ($5/mo credits included): https://www.apify.com/\n2. Set the environment variable `APIFY_TOKEN` in your n8n instance.\n3. Replace `cnpj` in node #1 with any valid Brazilian CNPJ (with or without mask — Modulo-11 validated).\n\n**3-Mirror Fallback:** `BrasilAPI -> MinhaReceita -> CNPJ.ws` (`~356 ms`, `256 MB`).\n**Pricing:** `$1.50 / 1k CNPJs` (`newmaicon/brazil-cnpj-enricher-mcp`).\nReturns QSA partners, CNAE, Simples Nacional, MEI & registration status formatted for your CRM.",
+        "height": 260,
+        "width": 440,
+        "color": 6
+      },
+      "id": "note-setup-1",
+      "name": "Sticky Note - Setup & Cost",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, -30]
+    },
+    {
+      "parameters": {},
+      "id": "manual-1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/newmaicon~brazil-cnpj-enricher-mcp/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $env.APIFY_TOKEN }}" },
+            { "name": "memory", "value": "256" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ cnpj: '35.635.824/0001-12', includePartners: true }) }}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "cnpj-2",
+      "name": "1. Enrich Brazil CNPJ (QSA + CNAE + Simples)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "f-cnpj", "name": "cnpj", "value": "={{ $json.cnpj }}", "type": "string" },
+            { "id": "f-razao", "name": "razao_social", "value": "={{ $json.razao_social ?? $json.legalName ?? $json.companyName ?? '' }}", "type": "string" },
+            { "id": "f-status", "name": "situacao_cadastral", "value": "={{ $json.situacao_cadastral ?? $json.registrationStatus ?? $json.status ?? '' }}", "type": "string" },
+            { "id": "f-cnae", "name": "cnae_fiscal_descricao", "value": "={{ $json.cnae_fiscal_descricao ?? $json.primaryCnaeDescription ?? '' }}", "type": "string" },
+            { "id": "f-qsa", "name": "qsa", "value": "={{ $json.qsa ?? $json.partners ?? [] }}", "type": "array" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-crm-3",
+      "name": "Format CRM Lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [740, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "1. Enrich Brazil CNPJ (QSA + CNAE + Simples)", "type": "main", "index": 0 }]]
+    },
+    "1. Enrich Brazil CNPJ (QSA + CNAE + Simples)": {
+      "main": [[{ "node": "Format CRM Lead", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": ["apify", "brazil", "cnpj", "kyb", "crm", "mcp"]
+}

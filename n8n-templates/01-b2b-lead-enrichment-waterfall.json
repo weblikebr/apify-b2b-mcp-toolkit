@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Setup & Cost (Apify HTTP-only — 256 MB)\n\n1. Create a free Apify account ($5/mo credits included): https://www.apify.com/\n2. Set the environment variable `APIFY_TOKEN` in your n8n instance.\n3. Click **Test workflow** — both Actors run in parallel with zero headless Chrome.\n\n**Pay-Per-Event Pricing (no monthly Actor fee):**\n- **Domain Intel** (`newmaicon/b2b-domain-intel-mcp`): `$5.00 / 1k` (`~144-168 ms`)\n- **Email Verifier** (`newmaicon/bulk-email-verifier-mcp`): **`$0.69 / 1k`** (`~158 ms` for 3 emails)\n\n**Combined cost:** `$5.69` per 1,000 enriched + verified leads.\nNeed custom Actors or n8n pipelines? `maicon@weblike.com.br`",
+        "content": "## Setup & Cost (Apify HTTP-only — 256 MB)\n\n1. Create a free Apify account ($5/mo credits included): https://www.apify.com/\n2. Set the environment variable `APIFY_TOKEN` in your n8n instance.\n3. Click **Test workflow** — both Actors run in parallel with zero headless Chrome.\n\n**Pay-Per-Event Pricing (no monthly Actor fee):**\n- **Domain Intel** (`newmaicon/b2b-domain-intel-mcp`): `$5.00 / 1k` (`~144-168 ms`)\n- **Email Verifier** (`newmaicon/bulk-email-verifier-mcp`): **`$0.69 / 1k`** (`~158 ms` for 3 emails)\n\n**Combined cost:** `$5.69` per 1,000 enriched + verified leads.\nNeed custom Actors or n8n pipelines? https://github.com/weblikebr/apify-b2b-mcp-toolkit",
         "height": 300,
         "width": 440,
         "color": 4
@@ -26,8 +26,8 @@
       "parameters": {
         "values": {
           "string": [
-            { "name": "domain", "value": "apify.com" },
-            { "name": "email", "value": "support@apify.com" }
+            { "name": "domain", "value": "example.com" },
+            { "name": "email", "value": "lead@example.com" }
           ]
         }
       },
